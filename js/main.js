@@ -163,6 +163,14 @@ function initMagneticGrid(container) {
         gridStrokeColor = `rgba(${r}, ${g}, ${b}, 0.06)`;
     }
 
+    // Obtener el color de acento dinámicamente desde --accent-rgb
+    let accentRgb = { r: 245, g: 159, b: 0 };
+    const accentRaw = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim();
+    const accentParts = accentRaw.split(',').map((n) => parseInt(n.trim(), 10));
+    if (accentParts.length === 3 && accentParts.every((n) => !Number.isNaN(n))) {
+        accentRgb = { r: accentParts[0], g: accentParts[1], b: accentParts[2] };
+    }
+
     let W, H;
     const spacing = 30;
     let points = [];
@@ -298,9 +306,9 @@ function initMagneticGrid(container) {
                 ctx.arc(pt.x, pt.y, size, 0, Math.PI * 2);
 
                 const t = Math.max(0, Math.min(1, (displacement - 1) / 14));
-                const r = Math.round(38 + (242 - 38) * t); // De 38 (carbón) a 242 (rojo #F24949)
-                const g = Math.round(37 + (73 - 37) * t);  // De 37 (carbón) a 73 (rojo)
-                const b = Math.round(36 + (73 - 36) * t);  // De 36 (carbón) a 73 (rojo)
+                const r = Math.round(38 + (accentRgb.r - 38) * t);
+                const g = Math.round(37 + (accentRgb.g - 37) * t);
+                const b = Math.round(36 + (accentRgb.b - 36) * t);
                 const a = 0.2 + 0.7 * t; // Transición de opacidad de 0.2 a 0.9
 
                 ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${a})`;
