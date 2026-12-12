@@ -5618,8 +5618,8 @@ body {
     color: var(--text, #ffffff) !important;
 }
 
-/* Ajuste de escala para laptops con pantallas 1920x1080 (con escalado a 125%) */
-@media screen and (min-width: 1025px) and (max-width: 1600px) {
+/* Ajuste de escala solo para laptops con mouse (evita doble escalado en móvil con viewport 1280px) */
+@media screen and (min-width: 1025px) and (max-width: 1600px) and (hover: hover) and (pointer: fine) {
     body {
         zoom: 0.8;
     }
