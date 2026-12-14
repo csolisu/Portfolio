@@ -171,7 +171,8 @@ function initMagneticGrid(container) {
         accentRgb = { r: accentParts[0], g: accentParts[1], b: accentParts[2] };
     }
 
-    let W, H;
+    let W = 0, H = 0;
+    let cols = 0, rows = 0;
     const spacing = 30;
     let points = [];
 
@@ -179,8 +180,8 @@ function initMagneticGrid(container) {
 
     function initGrid() {
         points = [];
-        const cols = Math.floor(W / spacing) + 2;
-        const rows = Math.floor(H / spacing) + 2;
+        cols = Math.ceil(W / spacing) + 2;
+        rows = Math.ceil(H / spacing) + 2;
         
         for (let y = 0; y < rows; y++) {
             for (let x = 0; x < cols; x++) {
@@ -199,20 +200,23 @@ function initMagneticGrid(container) {
     }
 
     function resize() {
-        const rect = container.getBoundingClientRect();
-        W = canvas.width = rect.width;
-        H = canvas.height = rect.height;
-        canvas.style.width = rect.width + 'px';
-        canvas.style.height = rect.height + 'px';
+        W = canvas.width = container.clientWidth || window.innerWidth;
+        H = canvas.height = container.clientHeight || window.innerHeight;
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
         initGrid();
     }
     resize();
     window.addEventListener('resize', resize);
+    if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resize).observe(container);
+    }
 
     window.addEventListener('mousemove', (e) => {
         const rect = canvas.getBoundingClientRect();
-        mouse.x = e.clientX - rect.left;
-        mouse.y = e.clientY - rect.top;
+        if (!rect.width || !rect.height) return;
+        mouse.x = (e.clientX - rect.left) * (W / rect.width);
+        mouse.y = (e.clientY - rect.top) * (H / rect.height);
         mouse.active = true;
     });
 
@@ -263,9 +267,6 @@ function initMagneticGrid(container) {
         // 2. Dibujar líneas de cuadrícula
         ctx.strokeStyle = gridStrokeColor; // Carbón translúcido
         ctx.lineWidth = 1;
-
-        const cols = Math.floor(W / spacing) + 2;
-        const rows = Math.floor(H / spacing) + 2;
 
         for (let y = 0; y < rows; y++) {
             ctx.beginPath();
